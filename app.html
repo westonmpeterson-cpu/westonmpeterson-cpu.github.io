@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Race Planner | Swim. Bike. Run.</title>
+<style>
+  :root {
+    --navy: #14213d;
+    --coral: #e8553e;
+    --coral-dark: #c2412d;
+    --swim: #1f6f9f;
+    --bike: #e8553e;
+    --run: #f2a541;
+    --trans: #8a94a3;
+    --bg: #f3f7fa;
+    --card: #ffffff;
+    --muted: #4a5868;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #1d2733;
+    font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+  }
+  #topnav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 12px 24px; background: var(--navy);
+  }
+  #topnav .brand { color: #fff; font-weight: bold; font-size: 1.2em; }
+  #topnav a { color: #ffd29d; text-decoration: none; font-weight: bold; margin-left: 18px; }
+  #topnav a:hover { color: #fff; text-decoration: underline; }
+
+  header { text-align: center; padding: 32px 20px 8px; }
+  header h1 { margin: 0; font-size: 2.3em; color: var(--navy); }
+  header p { color: var(--muted); margin: 6px 0 0; }
+
+  .wrap { max-width: 1100px; margin: 24px auto 40px; padding: 0 20px;
+          display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border-radius: 12px; padding: 20px 24px;
+          box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 12px; font-size: 1.25em; color: var(--navy);
+             border-bottom: 3px solid var(--coral); padding-bottom: 6px; }
+
+  .distances { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+  .distances button {
+    border: 2px solid var(--navy); background: #fff; color: var(--navy);
+    border-radius: 8px; padding: 8px 4px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: .9em;
+  }
+  .distances button.active { background: var(--navy); color: #fff; }
+
+  .leg-input { border-left: 5px solid; padding: 6px 0 8px 12px; margin-bottom: 14px; }
+  .leg-input.swim { border-color: var(--swim); }
+  .leg-input.bike { border-color: var(--bike); }
+  .leg-input.run  { border-color: var(--run); }
+  .leg-input.trans { border-color: var(--trans); }
+  .leg-input h3 { margin: 0 0 4px; font-size: 1em; display: flex; justify-content: space-between; }
+  .leg-input h3 span { color: var(--muted); font-weight: normal; font-size: .9em; }
+  label { display: block; font-size: .9em; color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  input[type=range] { flex: 1; accent-color: var(--coral); }
+  input[type=text], input[type=time], select {
+    width: 96px; padding: 6px 8px; border: 1px solid #c8d1dc; border-radius: 6px;
+    font-family: inherit; font-size: .95em;
+  }
+  select { width: auto; }
+  .val { min-width: 92px; text-align: right; font-weight: bold; color: var(--navy); }
+
+  .finish { text-align: center; padding: 8px 0 4px; }
+  .finish .label { color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-size: .85em; }
+  .finish .time { font-size: 3.4em; font-weight: bold; color: var(--navy); line-height: 1.1; }
+  .finish .goal { margin-top: 6px; font-weight: bold; }
+  .goal.ahead { color: #1c7c4a; }
+  .goal.behind { color: var(--coral-dark); }
+
+  .bar { display: flex; height: 38px; border-radius: 8px; overflow: hidden; margin: 18px 0 8px; }
+  .bar div { display: flex; align-items: center; justify-content: center; color: #fff;
+             font-size: .8em; font-weight: bold; white-space: nowrap; overflow: hidden;
+             transition: flex-grow .3s ease; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85em; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: .95em; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e3e8ee; }
+  th { background: var(--navy); color: #fff; }
+  td.num, th.num { text-align: right; }
+  tr.total td { font-weight: bold; border-top: 2px solid var(--navy); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .fuel-stat { font-size: 2em; font-weight: bold; color: var(--coral-dark); }
+  .muted { color: var(--muted); font-size: .9em; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn { background: var(--coral); color: #fff; border: 0; border-radius: 6px; padding: 9px 16px;
+         font-weight: bold; cursor: pointer; font-family: inherit; }
+  .btn:hover { background: var(--navy); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .btn.ghost:hover { background: var(--navy); color: #fff; }
+  #copied { color: #1c7c4a; font-weight: bold; margin-left: 6px; }
+
+  footer { text-align: center; background: var(--navy); color: #d6dde6; padding: 22px; }
+  footer a { color: #ffd29d; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="topnav">
+  <span class="brand">Race Planner</span>
+  <div>
+    <a href="scratch.html">Back to Triathlon Page</a>
+    <a href="index.html">Home</a>
+  </div>
+</div>
+
+<header>
+  <h1>Triathlon Race Planner</h1>
+  <p>Set your paces, then see your finish time, splits, race-day clock and fueling plan.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- INPUTS -->
+  <div class="card">
+    <h2>1. Your Race</h2>
+    <div class="distances" id="distances">
+      <button data-d="sprint">Sprint</button>
+      <button data-d="olympic">Olympic</button>
+      <button data-d="half" class="active">70.3</button>
+      <button data-d="full">140.6</button>
+    </div>
+
+    <div class="row" style="margin-bottom:16px">
+      <label for="units" style="flex:1">Units</label>
+      <select id="units">
+        <option value="imperial">Miles / yards</option>
+        <option value="metric">Kilometers / meters</option>
+      </select>
+    </div>
+
+    <h2>2. Your Paces</h2>
+
+    <div class="leg-input swim">
+      <h3>Swim <span id="swimDist"></span></h3>
+      <label for="swimPace">Pace per 100 <span class="u-swim">yd</span></label>
+      <div class="row">
+        <input type="range" id="swimPace" min="70" max="210" step="1" value="110">
+        <span class="val" id="swimPaceVal"></span>
+      </div>
+    </div>
+
+    <div class="leg-input trans">
+      <h3>T1 <span>swim to bike</span></h3>
+      <div class="row">
+        <input type="range" id="t1" min="60" max="600" step="5" value="180">
+        <span class="val" id="t1Val"></span>
+      </div>
+    </div>
+
+    <div class="leg-input bike">
+      <h3>Bike <span id="bikeDist"></span></h3>
+      <label for="bikeSpeed">Average speed (<span class="u-speed">mph</span>)</label>
+      <div class="row">
+        <input type="range" id="bikeSpeed" min="12" max="30" step="0.1" value="21">
+        <span class="val" id="bikeSpeedVal"></span>
+      </div>
+    </div>
+
+    <div class="leg-input trans">
+      <h3>T2 <span>bike to run</span></h3>
+      <div class="row">
+        <input type="range" id="t2" min="30" max="480" step="5" value="120">
+        <span class="val" id="t2Val"></span>
+      </div>
+    </div>
+
+    <div class="leg-input run">
+      <h3>Run <span id="runDist"></span></h3>
+      <label for="runPace">Pace per <span class="u-run">mile</span></label>
+      <div class="row">
+        <input type="range" id="runPace" min="300" max="840" step="1" value="450">
+        <span class="val" id="runPaceVal"></span>
+      </div>
+    </div>
+
+    <h2>3. Race Day</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label for="startTime" style="flex:1">Start time</label>
+      <input type="time" id="startTime" value="07:00">
+    </div>
+    <div class="row">
+      <label for="goal" style="flex:1">Goal time (h:mm:ss)</label>
+      <input type="text" id="goal" value="4:30:00">
+    </div>
+    <div class="btns">
+      <button class="btn ghost" id="solve">Find paces for my goal</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+    <div class="card">
+      <div class="finish">
+        <div class="label">Predicted finish</div>
+        <div class="time" id="finishTime">--:--:--</div>
+        <div class="goal" id="goalMsg"></div>
+      </div>
+
+      <div class="bar" id="bar">
+        <div style="background:var(--swim)" id="barSwim"></div>
+        <div style="background:var(--trans)" id="barT1"></div>
+        <div style="background:var(--bike)" id="barBike"></div>
+        <div style="background:var(--trans)" id="barT2"></div>
+        <div style="background:var(--run)" id="barRun"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--swim)"></i>Swim</span>
+        <span><i style="background:var(--bike)"></i>Bike</span>
+        <span><i style="background:var(--run)"></i>Run</span>
+        <span><i style="background:var(--trans)"></i>Transitions</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Leg</th><th class="num">Split</th><th class="num">Elapsed</th><th class="num">Time of day</th></tr>
+        </thead>
+        <tbody id="splits"></tbody>
+      </table>
+
+      <div class="btns">
+        <button class="btn" id="copy">Copy race plan</button>
+        <span id="copied"></span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Fueling Plan</h2>
+        <label for="carbRate">Carbs per hour on bike and run</label>
+        <div class="row">
+          <input type="range" id="carbRate" min="30" max="120" step="5" value="80">
+          <span class="val" id="carbRateVal"></span>
+        </div>
+        <p class="fuel-stat" id="carbTotal"></p>
+        <p id="fuelDetail"></p>
+        <p class="muted">Assumes 25 g carbs per gel and about 1 bottle (24 oz) of fluid per hour. Test your fueling in training first.</p>
+      </div>
+
+      <div class="card">
+        <h2>Where's My Time Going?</h2>
+        <p id="insight"></p>
+        <p class="muted" id="whatif"></p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Built by Weston Peterson with help from AI &middot; <a href="scratch.html">Back to my triathlon page</a></p>
+</footer>
+
+<script>
+  // Race distances in meters
+  const RACES = {
+    sprint:  { name: "Sprint",     swim: 750,  bike: 20000,  run: 5000,  goal: "1:20:00" },
+    olympic: { name: "Olympic",    swim: 1500, bike: 40000,  run: 10000, goal: "2:30:00" },
+    half:    { name: "70.3",       swim: 1931, bike: 90123,  run: 21097, goal: "4:30:00" },
+    full:    { name: "140.6",      swim: 3862, bike: 180246, run: 42195, goal: "10:00:00" }
+  };
+  const M_PER_YD = 0.9144, M_PER_MI = 1609.344;
+
+  let race = "half";
+  const $ = id => document.getElementById(id);
+
+  // ---------- formatting helpers ----------
+  function hms(sec) {
+    sec = Math.round(sec);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+  }
+  function hmsLong(sec) {
+    sec = Math.round(sec);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function parseHms(str) {
+    const parts = str.trim().split(":").map(Number);
+    if (parts.some(isNaN) || parts.length < 2 || parts.length > 3) return null;
+    return parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+  }
+  function clock(startStr, addSec) {
+    const [h, m] = startStr.split(":").map(Number);
+    const d = new Date(2026, 0, 1, h || 0, m || 0, 0);
+    d.setSeconds(d.getSeconds() + Math.round(addSec));
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  const metric = () => $("units").value === "metric";
+
+  // ---------- core calculation ----------
+  function compute() {
+    const r = RACES[race];
+    const swimUnit = metric() ? 100 : 100 * M_PER_YD;             // meters per "100"
+    const runUnit  = metric() ? 1000 : M_PER_MI;                    // meters per km or mile
+    const speedMps = metric() ? $("bikeSpeed").value / 3.6 : $("bikeSpeed").value * M_PER_MI / 3600;
+
+    const swim = r.swim / swimUnit * Number($("swimPace").value);
+    const t1 = Number($("t1").value);
+    const bike = r.bike / speedMps;
+    const t2 = Number($("t2").value);
+    const run = r.run / runUnit * Number($("runPace").value);
+    return { swim, t1, bike, t2, run, total: swim + t1 + bike + t2 + run };
+  }
+
+  // ---------- render ----------
+  function render() {
+    const r = RACES[race];
+    const m = metric();
+
+    // labels and units
+    document.querySelectorAll(".u-swim").forEach(e => e.textContent = m ? "m" : "yd");
+    document.querySelectorAll(".u-speed").forEach(e => e.textContent = m ? "km/h" : "mph");
+    document.querySelectorAll(".u-run").forEach(e => e.textContent = m ? "km" : "mile");
+    $("swimDist").textContent = m ? r.swim + " m" : Math.round(r.swim / M_PER_YD).toLocaleString() + " yd";
+    $("bikeDist").textContent = m ? (r.bike / 1000).toFixed(1) + " km" : (r.bike / M_PER_MI).toFixed(1) + " mi";
+    $("runDist").textContent  = m ? (r.run / 1000).toFixed(1) + " km" : (r.run / M_PER_MI).toFixed(1) + " mi";
+
+    $("swimPaceVal").textContent = hms($("swimPace").value) + (m ? "/100m" : "/100yd");
+    $("t1Val").textContent = hms($("t1").value);
+    $("bikeSpeedVal").textContent = Number($("bikeSpeed").value).toFixed(1) + (m ? " km/h" : " mph");
+    $("t2Val").textContent = hms($("t2").value);
+    $("runPaceVal").textContent = hms($("runPace").value) + (m ? "/km" : "/mi");
+
+    const t = compute();
+    $("finishTime").textContent = hmsLong(t.total);
+
+    // goal comparison
+    const goal = parseHms($("goal").value);
+    const gm = $("goalMsg");
+    if (goal) {
+      const diff = goal - t.total;
+      gm.textContent = diff >= 0
+        ? hms(diff) + " under your " + $("goal").value + " goal"
+        : hms(-diff) + " over your " + $("goal").value + " goal";
+      gm.className = "goal " + (diff >= 0 ? "ahead" : "behind");
+    } else {
+      gm.textContent = "Enter a goal like 4:30:00";
+      gm.className = "goal";
+    }
+
+    // timeline bar
+    const legs = [["barSwim", t.swim, "Swim"], ["barT1", t.t1, ""], ["barBike", t.bike, "Bike"], ["barT2", t.t2, ""], ["barRun", t.run, "Run"]];
+    legs.forEach(([id, sec, name]) => {
+      const el = $(id);
+      el.style.flexGrow = sec;
+      el.style.flexBasis = "0";
+      const pct = sec / t.total * 100;
+      el.textContent = name && pct > 9 ? name + " " + Math.round(pct) + "%" : "";
+      el.title = (name || "Transition") + ": " + hms(sec);
+    });
+
+    // splits table
+    const start = $("startTime").value || "07:00";
+    let elapsed = 0;
+    const rows = [["Swim", t.swim], ["T1", t.t1], ["Bike", t.bike], ["T2", t.t2], ["Run", t.run]].map(([name, sec]) => {
+      elapsed += sec;
+      return `<tr><td>${name}</td><td class="num">${hms(sec)}</td><td class="num">${hmsLong(elapsed)}</td><td class="num">${clock(start, elapsed)}</td></tr>`;
+    });
+    rows.push(`<tr class="total"><td>Finish</td><td class="num"></td><td class="num">${hmsLong(t.total)}</td><td class="num">${clock(start, t.total)}</td></tr>`);
+    $("splits").innerHTML = rows.join("");
+
+    // fueling
+    const rate = Number($("carbRate").value);
+    $("carbRateVal").textContent = rate + " g/hr";
+    const fuelHours = (t.bike + t.run) / 3600;
+    const carbs = Math.round(rate * fuelHours);
+    $("carbTotal").textContent = carbs + " g carbs";
+    const gels = Math.ceil(carbs / 25);
+    const bottles = Math.ceil(fuelHours);
+    $("fuelDetail").textContent = `That's about ${gels} gels across ${fuelHours.toFixed(1)} hours of biking and running, plus around ${bottles} bottles of fluid.`;
+
+    // insight: which leg gives the biggest time saving for a small improvement
+    const swimGain = t.swim * (1 - 1 / 1.05);
+    const bikeGain = t.bike * (1 - 1 / 1.05);
+    const runGain  = t.run  * (1 - 1 / 1.05);
+    const best = [["swim", swimGain], ["bike", bikeGain], ["run", runGain]].sort((a, b) => b[1] - a[1])[0];
+    const pctBike = Math.round(t.bike / t.total * 100);
+    $("insight").textContent = `The bike is ${pctBike}% of your race. Getting 5% faster on the ${best[0]} saves the most time: about ${hms(best[1])}.`;
+    $("whatif").textContent = `For comparison, 5% faster on each leg saves: swim ${hms(swimGain)}, bike ${hms(bikeGain)}, run ${hms(runGain)}. Cutting transitions to 2:00 total would save ${hms(Math.max(0, t.t1 + t.t2 - 120))}.`;
+  }
+
+  // ---------- goal solver: scale all three paces evenly to hit the goal ----------
+  function solveForGoal() {
+    const goal = parseHms($("goal").value);
+    if (!goal) { $("goalMsg").textContent = "Enter a goal like 4:30:00 first"; return; }
+    const t = compute();
+    const moving = t.swim + t.bike + t.run;
+    const target = goal - t.t1 - t.t2;
+    if (target <= 0) return;
+    const factor = target / moving; // <1 means faster
+    const clamp = (el, v) => { el.value = Math.min(el.max, Math.max(el.min, v)); };
+    clamp($("swimPace"), Math.round($("swimPace").value * factor));
+    clamp($("bikeSpeed"), (Number($("bikeSpeed").value) / factor).toFixed(1));
+    clamp($("runPace"), Math.round($("runPace").value * factor));
+    render();
+  }
+
+  // ---------- unit switching keeps the same real speed ----------
+  let lastUnits = "imperial";
+  function switchUnits() {
+    const now = $("units").value;
+    if (now === lastUnits) return;
+    const toMetric = now === "metric";
+    const sp = $("swimPace"), bs = $("bikeSpeed"), rp = $("runPace");
+    // read current values BEFORE changing slider limits, so they don't get clipped
+    const swimV = Number(sp.value), bikeV = Number(bs.value), runV = Number(rp.value);
+    const set = (el, min, max, v) => { el.min = Math.min(min, el.min); el.max = Math.max(max, el.max); el.value = v; el.min = min; el.max = max; el.value = v; };
+    if (toMetric) {
+      set(sp, 75, 230, Math.round(swimV / M_PER_YD));
+      set(bs, 20, 48, (bikeV * 1.609344).toFixed(1));
+      set(rp, 180, 540, Math.round(runV / 1.609344));
+    } else {
+      set(sp, 70, 210, Math.round(swimV * M_PER_YD));
+      set(bs, 12, 30, (bikeV / 1.609344).toFixed(1));
+      set(rp, 300, 840, Math.round(runV * 1.609344));
+    }
+    lastUnits = now;
+    render();
+  }
+
+  // ---------- copy plan ----------
+  function copyPlan() {
+    const t = compute();
+    const start = $("startTime").value || "07:00";
+    let e = 0;
+    const lines = [`${RACES[race].name} race plan (start ${clock(start, 0)})`];
+    [["Swim", t.swim], ["T1", t.t1], ["Bike", t.bike], ["T2", t.t2], ["Run", t.run]].forEach(([n, s]) => {
+      e += s; lines.push(`${n}: ${hms(s)}  (elapsed ${hmsLong(e)}, ${clock(start, e)})`);
+    });
+    lines.push(`Finish: ${hmsLong(t.total)} at ${clock(start, t.total)}`);
+    lines.push($("carbTotal").textContent + " — " + $("fuelDetail").textContent);
+    const text = lines.join("\n");
+    const done = () => { $("copied").textContent = "Copied!"; setTimeout(() => $("copied").textContent = "", 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { $("copied").textContent = "Couldn't copy"; });
+  }
+
+  // ---------- wire up ----------
+  $("distances").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    race = b.dataset.d;
+    document.querySelectorAll("#distances button").forEach(x => x.classList.toggle("active", x === b));
+    $("goal").value = RACES[race].goal;
+    render();
+  });
+  ["swimPace", "t1", "bikeSpeed", "t2", "runPace", "carbRate", "startTime", "goal"].forEach(id => $(id).addEventListener("input", render));
+  $("units").addEventListener("change", switchUnits);
+  $("solve").addEventListener("click", solveForGoal);
+  $("copy").addEventListener("click", copyPlan);
+
+  render();
+</script>
+</body>
+</html>

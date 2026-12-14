@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="WP monogram">
+  <circle cx="100" cy="100" r="100" fill="#14213d"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#e8a87c" stroke-width="3"/>
+  <text x="100" y="122" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="bold" fill="#ffffff" letter-spacing="2">WP</text>
+</svg>

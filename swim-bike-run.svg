@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="t">
+  <title id="t">Swim, bike, run: the three legs of a triathlon</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb35c"/>
+      <stop offset="1" stop-color="#ffe3b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="300" fill="url(#sky)"/>
+  <circle cx="760" cy="80" r="42" fill="#fff4dc"/>
+  <!-- mountains -->
+  <path d="M0 210 L140 120 L250 200 L380 100 L520 210 L640 130 L780 205 L900 150 L900 300 L0 300 Z" fill="#c9784a" opacity="0.55"/>
+  <!-- water on the left -->
+  <rect x="0" y="220" width="300" height="80" fill="#1f6f9f"/>
+  <path d="M0 232 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#bfe3f7" stroke-width="4" fill="none"/>
+  <path d="M0 258 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#bfe3f7" stroke-width="3" fill="none" opacity="0.7"/>
+  <!-- road -->
+  <rect x="300" y="235" width="600" height="65" fill="#3a3f4a"/>
+  <path d="M310 268 H890" stroke="#f4d35e" stroke-width="5" stroke-dasharray="30 22"/>
+  <!-- swimmer -->
+  <g transform="translate(140 222)">
+    <circle cx="0" cy="-6" r="11" fill="#e8553e"/>
+    <path d="M-40 4 Q-10 -16 30 -2" stroke="#f1c7a3" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- cyclist -->
+  <g transform="translate(450 228)" stroke="#14213d" stroke-width="5" fill="none" stroke-linecap="round">
+    <circle cx="-32" cy="0" r="22"/>
+    <circle cx="36" cy="0" r="22"/>
+    <path d="M-32 0 L-6 -30 L24 -30 L36 0 M-6 -30 L4 0 L-32 0 M24 -30 L28 -42"/>
+    <path d="M-4 -34 L10 -62 L30 -50" stroke="#e8553e" stroke-width="7"/>
+    <circle cx="16" cy="-70" r="9" fill="#e8553e" stroke="none"/>
+  </g>
+  <!-- runner -->
+  <g transform="translate(720 230)" stroke="#14213d" stroke-width="6" fill="none" stroke-linecap="round">
+    <circle cx="0" cy="-78" r="10" fill="#e8553e" stroke="none"/>
+    <path d="M0 -66 L-4 -32" stroke="#e8553e" stroke-width="8"/>
+    <path d="M-4 -32 L-22 -10 L-34 -14 M-4 -32 L14 -12 L8 4"/>
+    <path d="M-2 -60 L-20 -48 M-2 -60 L16 -50 L24 -60"/>
+  </g>
+</svg>
